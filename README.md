@@ -1,12 +1,21 @@
 # ترجمة الصفحة إلى العربية · Arabic page translator
 
-A Manifest V3 extension for desktop Chrome and Edge. Translate the page you are reading into Arabic, keep reading as new content appears, and restore the original without reloading. The browser’s on-device translator is the first choice. Google Cloud Translation is optional and off by default.
+A Manifest V3 extension for desktop Chrome, Edge and Firefox (153 or newer). Translate the page you are reading into Arabic, keep reading as new content appears, and restore the original without reloading. The browser’s on-device translator is the first choice (Chrome and Edge). Firefox has no such translator, so there the only route is Google Cloud Translation, which stays optional, off by default and needs your consent for every document.
 
 ## Load the extension
 
 1. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge.
 2. Turn on **Developer mode**, choose **Load unpacked**, and select the **`extension/`** directory (the one containing `manifest.json`). No build or npm install is needed.
-3. Open an HTTP(S) webpage. Open **ترجمة الصفحة إلى العربية** from the extensions menu, or pin it to the toolbar.
+### Firefox (153 or newer)
+
+1. Open `about:debugging#/runtime/this-firefox`.
+2. Choose **Load Temporary Add-on…** and select the file **`extension/manifest.json`**. (Temporary add-ons are removed when Firefox closes; load it again next time.)
+3. Pin **ترجمة الصفحة إلى العربية** from the extensions (puzzle) menu, open an HTTP(S) page and use the popup.
+4. Firefox has no built-in translator, so the popup says so and offers **فتح الإعدادات**. Turn on the Google fallback there (see below). Nothing is sent until you also allow each document.
+
+The same `manifest.json` serves all three browsers: Chrome and Edge start `background.js` as a service worker, Firefox loads it as an event page. Firefox keeps the Google key in session storage like Chrome does, so enter it again after restarting Firefox.
+
+3. Open an HTTP(S) webpage in Chrome or Edge. Open **ترجمة الصفحة إلى العربية** from the extensions menu, or pin it to the toolbar.
 
 ## Read and restore
 
@@ -41,6 +50,8 @@ Detection uses eligible text from each passage. Short labels and uncertain resul
 Inline links and emphasis are translated as separate text runs. This preserves the original elements and their event handlers, at the cost of some sentence-level fluency. Reading direction is local to translated prose; the page root, tables and controls are not reversed.
 
 ## Verification
+
+Firefox: `npm test` also runs `tests/firefox.test.mjs` when `FIREFOX_BIN` points to Firefox 153+ (and `GECKODRIVER_BIN` to geckodriver, unless it is on PATH). It loads the extension in real headless Firefox and checks the event page, a local-translator round trip with a deterministic translator, the no-translator message and settings link, and the Google flow with simulated Google replies and a simulated permission dialog. Real Firefox has no `Translator`, no live Google call and no real permission prompt in these runs. Without `FIREFOX_BIN` those tests are skipped.
 
 The 11 repeatable checks use fresh browser profiles, a local HTTP server, real extension messaging and a temporary copy with deterministic translators, a simulated permission dialog and simulated Google responses. They cover exact restoration, mixed languages, viewport priority, live DOM edits, pack activation, access boundaries, cloud errors, and consent across navigation and worker restarts. No credentials or billable calls are needed. Test code is outside `extension/`.
 

@@ -22,3 +22,12 @@ self.fetch = async (url, options) => {
   if (mode === 'count') translations.pop();
   return Response.json({ data: { translations } });
 };
+// Lets the Firefox test (which has no worker handle) read and steer the fixture from extension pages.
+chrome.runtime.onMessage.addListener((message, sender, reply) => {
+  if (!message.fixtureGoogle || !sender.url?.startsWith(chrome.runtime.getURL(''))) return;
+  const { reset, mode, acceptPermission } = message.fixtureGoogle;
+  if (reset) googleFixture.calls = [];
+  if (mode) googleFixture.mode = mode;
+  if (acceptPermission !== undefined) googleFixture.acceptPermission = acceptPermission;
+  reply(googleFixture.calls);
+});

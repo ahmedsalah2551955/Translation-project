@@ -4,6 +4,7 @@ const names = new Intl.DisplayNames(['ar'], { type: 'language' });
 const number = new Intl.NumberFormat('ar');
 const languageName = lang => lang === 'und' ? 'غير معروفة' : names.of(lang);
 let target, state, polling, configured = false, revision = 0;
+const isFirefox = navigator.userAgent.includes('Firefox/');
 const service = (action, extra) => chrome.runtime.sendMessage({ scope: 'service', action, ...extra });
 
 function setText(id, text) {
@@ -11,7 +12,8 @@ function setText(id, text) {
 }
 
 const explanations = {
-  absent: 'المترجم المحلي غير متاح في هذا المتصفح أو السياق.',
+  absent: isFirefox ? 'Firefox لا يوفّر مترجمًا محليًا لهذه الإضافة، فلا تُترجم الصفحة داخل الجهاز.'
+    : 'المترجم المحلي غير متاح في هذا المتصفح أو السياق.',
   unsupported: 'لا يدعم المتصفح ترجمة بعض اللغات إلى العربية.',
   unknown: 'تعذّر تحديد لغة بعض المقاطع.',
   'local-error': 'تعذّرت ترجمة بعض المقاطع محليًا.',
@@ -51,6 +53,8 @@ function render(next) {
   byId('downloads').hidden = !packs.length;
   setText('packStatus', packs.join('\n'));
   byId('cloud').hidden = !(configured && next.fallback && !next.allowed);
+  // With no local translator the only route is Google. Point to the settings instead of a dead end.
+  byId('setup').hidden = !(next.run && !configured && next.fallback && next.reasons?.includes('absent'));
   byId('decline').hidden = !!next.declined;
   byId('retry').hidden = !(next.error && next.allowed || next.reasons?.includes('local-error'));
 }
@@ -80,7 +84,7 @@ async function connect(tabId) {
   try {
     const tab = tabId == null ? (await chrome.tabs.query({ active: true, currentWindow: true }))[0] : await chrome.tabs.get(tabId);
     const url = new URL(tab.url);
-    if (!['https:', 'http:'].includes(url.protocol) || url.hostname === 'chromewebstore.google.com' ||
+    if (!['https:', 'http:'].includes(url.protocol) || url.hostname === 'chromewebstore.google.com' || url.hostname === 'addons.mozilla.org' ||
         (url.hostname === 'chrome.google.com' && url.pathname.startsWith('/webstore')) ||
         (url.hostname === 'microsoftedge.microsoft.com' && url.pathname.startsWith('/addons'))) return disconnected();
     const [injection] = await chrome.scripting.executeScript({ target: { tabId: tab.id, frameIds: [0] },
@@ -114,4 +118,5 @@ byId('allow').onclick = async () => {
   } catch { disconnected(); }
 };
 byId('settings').onclick = e => { e.preventDefault(); chrome.runtime.openOptionsPage(); };
+byId('setupLink').onclick = byId('settings').onclick;
 connect();

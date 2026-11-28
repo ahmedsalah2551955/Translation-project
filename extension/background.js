@@ -9,7 +9,9 @@ const denied = { error: 'permission' };
 const inFlight = new Map();
 
 // Serialize grant/configuration changes with the start of a request, never with its network wait.
-let state = store.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });
+// Chrome exposes session storage to extension pages only once set. Firefox has no setAccessLevel
+// (session storage is already limited to extension pages there), so skip the call when it is absent.
+let state = store.setAccessLevel ? store.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' }) : Promise.resolve();
 function locked(work) {
   const result = state.then(work);
   state = result.catch(() => {});
@@ -132,7 +134,8 @@ async function fromDocument(message, sender) {
     const grant = saved[key];
     if (!grant || grant.documentId !== sender.documentId || grant.run !== message.run) return denied;
     if (message.action === 'end') { await revoke(tabId, grant); return { ended: true }; }
-    if (sender.documentLifecycle !== 'active' || !saved.googleKey || !await hasPermission()) return denied;
+    // Firefox does not report documentLifecycle; Chrome always does.
+    if ((sender.documentLifecycle && sender.documentLifecycle !== 'active') || !saved.googleKey || !await hasPermission()) return denied;
     if (!validBatch(message)) return { error: 'request' };
     const controller = new AbortController();
     inFlight.set(controller, tabId);

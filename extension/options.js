@@ -4,6 +4,7 @@ const key = document.getElementById('key');
 const feedback = document.getElementById('feedback');
 const config = message => chrome.runtime.sendMessage({ scope: 'service', ...message });
 let configured = false;
+document.getElementById('firefoxNote').hidden = !navigator.userAgent.includes('Firefox/');
 
 function show(saved) {
   configured = enabled.checked = saved.configured;
