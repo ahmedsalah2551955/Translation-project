@@ -22,9 +22,25 @@
       return pair;
     }
 
+    // Mozilla's bundled engine covers English only. Everything else needs the browser's own translator.
+    useEngine(pair) {
+      if (pair.lang.split('-')[0] !== 'en') return false;
+      pair.handle = {
+        translate: async (text, { signal } = {}) => {
+          const reply = await chrome.runtime.sendMessage({ scope: 'engine', action: 'translate', pair: 'en-ar', texts: [text] });
+          if (signal?.aborted) throw new DOMException('', 'AbortError');
+          if (typeof reply?.results?.[0] !== 'string') throw new Error();
+          return reply.results[0];
+        },
+        destroy() {}
+      };
+      pair.state = 'ready';
+      return true;
+    }
+
     async check(pair) {
       const api = globalThis.Translator;
-      if (!api?.availability || !api.create) { pair.state = 'absent'; return; }
+      if (!api?.availability || !api.create) { if (!this.useEngine(pair)) pair.state = 'absent'; return; }
       try {
         const availability = await api.availability(pair.options);
         if (this.signal.aborted) return;
@@ -32,9 +48,9 @@
           case 'available': this.create(pair, false, false); break;
           case 'downloading': this.create(pair, true, false); break;
           case 'downloadable': pair.state = 'pack'; this.prompt(); break;
-          default: pair.state = 'unsupported';
+          default: if (!this.useEngine(pair)) pair.state = 'unsupported';
         }
-      } catch { pair.state = 'unsupported'; }
+      } catch { if (!this.useEngine(pair)) pair.state = 'unsupported'; }
     }
 
     async create(pair, download, fromClick) {

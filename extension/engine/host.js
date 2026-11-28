@@ -4,7 +4,7 @@
   if (globalThis.ArabicEngine) return;
   const models = globalThis.arabicEngineModels;
   const KINDS = ['model', 'lex', 'vocab'];
-  let worker, calls = 0, ready, loaded = new Map(), queue = Promise.resolve();
+  let idle, worker, calls = 0, ready, loaded = new Map(), queue = Promise.resolve();
   const pending = new Map();
 
   class EngineError extends Error {
@@ -73,10 +73,13 @@
       return answers.map(answer => answer.target.text);
     });
     queue = run.catch(() => {});
+    clearTimeout(idle);
+    queue.then(() => { idle = setTimeout(stop, 120000); });
     return run;
   }
 
   async function stop() {
+    clearTimeout(idle);
     worker?.terminate();
     worker = ready = null;
     loaded.clear();

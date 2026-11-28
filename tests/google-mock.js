@@ -9,7 +9,9 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
 });
 chrome.permissions.contains = async details => isGoogleOrigin(details) && !!(await chrome.storage.session.get('fixturePermission')).fixturePermission;
 chrome.permissions.remove = async () => { await chrome.storage.session.remove('fixturePermission'); return true; };
+const realFetch = self.fetch.bind(self);
 self.fetch = async (url, options) => {
+  if (!options) return realFetch(url);
   const body = JSON.parse(options.body);
   googleFixture.calls.push({ url, body, headers: options.headers, credentials: options.credentials,
     referrerPolicy: options.referrerPolicy, method: options.method, redirect: options.redirect });

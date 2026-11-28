@@ -144,6 +144,33 @@ async function fromDocument(message, sender) {
   return authorized.delivery || authorized;
 }
 
+// Local engine. Firefox runs it here (event page). Chrome and Edge run it in an offscreen document.
+let creating;
+async function ensureOffscreen() {
+  const url = chrome.runtime.getURL('engine.html');
+  if ((await chrome.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'], documentUrls: [url] })).length) return;
+  creating ??= chrome.offscreen.createDocument({ url: 'engine.html', reasons: ['WORKERS'], justification: 'Run the local translation engine' })
+    .finally(() => { creating = null; });
+  await creating;
+}
+
+async function engineTranslate({ pair, texts }) {
+  if (pair !== 'en-ar' || !Array.isArray(texts) || !texts.length || texts.length > 64 || !texts.every(t => typeof t === 'string' && t.length <= 10000)) return { error: 'request' };
+  try {
+    if (globalThis.ArabicEngine) return { results: await ArabicEngine.translate(pair, texts) };
+    await ensureOffscreen();
+    return await chrome.runtime.sendMessage({ scope: 'offscreen', pair, texts });
+  } catch (error) { return { error: error?.code || 'engine' }; }
+}
+
+chrome.runtime.onMessage.addListener((message, sender, respond) => {
+  if (message?.scope === 'engine' && sender.id === chrome.runtime.id && message.action === 'translate' &&
+      Number.isInteger(sender.tab?.id) && sender.frameId === 0 && /^https?:\/\//.test(sender.url)) {
+    engineTranslate(message).then(respond);
+    return true;
+  }
+});
+
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (message?.scope !== 'service' || sender.id !== chrome.runtime.id) return;
   const options = sender.url === chrome.runtime.getURL('options.html');

@@ -1,6 +1,6 @@
 # ترجمة الصفحة إلى العربية · Arabic page translator
 
-A Manifest V3 extension for desktop Chrome, Edge and Firefox (153 or newer). Translate the page you are reading into Arabic, keep reading as new content appears, and restore the original without reloading. The browser’s on-device translator is the first choice (Chrome and Edge). Firefox has no such translator, so there the only route is Google Cloud Translation, which stays optional, off by default and needs your consent for every document.
+A Manifest V3 extension for desktop Chrome, Edge and Firefox (153 or newer). Translate the page you are reading into Arabic, keep reading as new content appears, and restore the original without reloading. The browser’s on-device translator is the first choice (Chrome and Edge). Where the browser has no translator (Firefox, or a Chrome/Edge without it), English pages are translated on your device by Mozilla's Bergamot engine and its official English to Arabic model, which ship inside the extension (about 40 MB, no download, no key, no network). Other languages need the browser's translator or Google Cloud Translation, which stays optional, off by default and needs your consent for every document. See `extension/engine/LICENSES.md` (MPL-2.0). Mozilla reports BLEU 25.4 for this model against 28.7 for Google, so expect good but not perfect Arabic.
 
 ## Load the extension
 
@@ -11,7 +11,7 @@ A Manifest V3 extension for desktop Chrome, Edge and Firefox (153 or newer). Tra
 1. Open `about:debugging#/runtime/this-firefox`.
 2. Choose **Load Temporary Add-on…** and select the file **`extension/manifest.json`**. (Temporary add-ons are removed when Firefox closes; load it again next time.)
 3. Pin **ترجمة الصفحة إلى العربية** from the extensions (puzzle) menu, open an HTTP(S) page and use the popup.
-4. Firefox has no built-in translator, so the popup says so and offers **فتح الإعدادات**. Turn on the Google fallback there (see below). Nothing is sent until you also allow each document.
+4. English pages are translated locally with the bundled engine. For other languages the popup offers **فتح الإعدادات**; the Google fallback is there (see below). Nothing is sent until you also allow each document.
 
 The same `manifest.json` serves all three browsers: Chrome and Edge start `background.js` as a service worker, Firefox loads it as an event page. Firefox keeps the Google key in session storage like Chrome does, so enter it again after restarting Firefox.
 

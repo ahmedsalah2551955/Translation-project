@@ -15,11 +15,14 @@
   "background": {
     "service_worker": "background.js",
     "scripts": [
+      "engine/models.js",
+      "engine/host.js",
       "background.js"
     ]
   },
   "permissions": [
     "activeTab",
+    "offscreen",
     "scripting",
     "storage"
   ],

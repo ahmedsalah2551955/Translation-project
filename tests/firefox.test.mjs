@@ -150,7 +150,7 @@ test('without a local translator the popup says so and points to the settings', 
   await message({ fixtureGoogle: { reset: true } });
   await click('#start');
   await until('s => s.original > 0 && !s.pending');
-  assert.match(await text('#status'), /Firefox لا يوفّر مترجمًا محليًا/);
+  assert.match(await text('#status'), /الترجمة المحلية متاحة للإنجليزية فقط/);
   assert.equal(await hidden('#setup'), false);
   assert.equal(await hidden('#cloud'), true);
   assert.equal(await inPage(page, 'return document.querySelector("p").textContent.includes("ترجمة")'), false);
@@ -199,4 +199,12 @@ test('Google fallback works only after settings and per-document consent', { ski
   await driver.switchTo().window(options);
   await click('#clear');
   await driver.wait(async () => (await text('#feedback')).includes('مُسح'), 8000);
+});
+
+test('English is translated by the bundled engine in Firefox', { skip: !enabled }, async t => {
+  const page = await article(t, '<p id="a">The library will be closed on Friday because of the holiday.</p>', 'data-native="absent" lang="en"');
+  await popup(t);
+  await click('#start');
+  await driver.wait(async () => (await inPage(page, 'return document.querySelector("#a").lang')) === 'ar', 60000);
+  assert.equal(await inPage(page, 'return document.querySelector("#a").textContent'), 'وسيتم إغلاق المكتبة يوم الجمعة بسبب العطلة.');
 });

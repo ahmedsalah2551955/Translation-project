@@ -305,7 +305,7 @@ test('cloud requires document consent, groups eligible plain text and respects b
   assert.equal((await requests()).length, 0);
   await ui.locator('#start').click();
   await status(ui, () => state.original === 183 && !state.pending);
-  assert.match(await ui.locator('#status').innerText(), /المترجم المحلي غير متاح/);
+  assert.match(await ui.locator('#status').innerText(), /الترجمة المحلية متاحة للإنجليزية فقط/);
   await ui.locator('#decline').click();
   await status(ui, () => state.declined);
   assert.equal((await requests()).length, 0);
@@ -418,4 +418,15 @@ test('a suspended service worker can resume an existing grant without reopening 
   worker = browser.serviceWorkers().find(w => w.url().startsWith(extensionURL));
   assert.ok(worker);
   assert.deepEqual((await requests()).map(call => call.body.q), [['Après la suspension']]);
+});
+
+test('English is translated by the bundled engine when the browser has no translator', async t => {
+  const page = await article(t, '<p id="a">The library will be closed on Friday because of the holiday.</p><p id="b">Please read the instructions carefully before you start the exam.</p>',
+    'data-native="absent" lang="en"');
+  const ui = await popup(t, page);
+  await ui.locator('#start').click();
+  await page.waitForFunction(() => document.querySelector('#a').lang === 'ar', null, { timeout: 60000 });
+  await page.waitForFunction(() => document.querySelector('#b').lang === 'ar', null, { timeout: 60000 });
+  assert.equal(await page.locator('#a').textContent(), 'وسيتم إغلاق المكتبة يوم الجمعة بسبب العطلة.');
+  assert.equal(await page.locator('#b').textContent(), 'يرجى قراءة التعليمات بعناية قبل بدء الامتحان.');
 });
