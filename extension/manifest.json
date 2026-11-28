@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "minimum_chrome_version": "106",
+  "name": "ترجمة الصفحة إلى العربية",
+  "description": "اقرأ الصفحة بالعربية باستخدام مترجم المتصفح، وارجع إلى نصها الأصلي في أي وقت.",
+  "version": "1.0.0",
+  "action": {
+    "default_title": "ترجمة الصفحة إلى العربية",
+    "default_popup": "popup.html"
+  },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["activeTab", "scripting", "storage"],
+  "optional_host_permissions": ["https://translation.googleapis.com/*"]
+}

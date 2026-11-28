@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ترجمة الصفحة</title>
+  <link rel="stylesheet" href="ui.css">
+  <script src="popup.js" defer></script>
+</head>
+<body class="popup">
+  <main>
+    <header><h1>ترجمة الصفحة</h1><a id="settings" href="options.html" target="_blank">الإعدادات</a></header>
+    <p id="status" role="status" aria-live="polite" aria-atomic="true">جارٍ الاتصال بالصفحة…</p>
+    <div class="actions">
+      <button id="start" disabled>ترجمة إلى العربية</button>
+      <button id="restore" class="secondary" disabled>عرض النص الأصلي</button>
+    </div>
+    <section id="downloads" hidden aria-label="حزم اللغات"><h2>حزم اللغات</h2><p id="packStatus" role="status"></p></section>
+    <section id="cloud" hidden>
+      <h2>ترجمة المقاطع المتبقية</h2>
+      <p>هل تسمح بإرسال النص المتبقي في هذا المستند إلى Google، بما فيه النص الذي يظهر لاحقًا؟ قد تُحتسب رسوم على مشروعك.</p>
+      <div class="actions"><button id="allow">السماح لهذا المستند</button><button id="decline" class="secondary">المتابعة دون Google</button></div>
+    </section>
+    <button id="retry" class="secondary" hidden>إعادة محاولة المقاطع المتبقية</button>
+    <p id="notice" role="status"></p>
+  </main>
+</body>
+</html>
